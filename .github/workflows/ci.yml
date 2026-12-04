@@ -30,7 +30,7 @@ jobs:
       - name: Tests
         run: cargo test --all
 
-      - name: Doctrine gate: zero dependencies
+      - name: "Doctrine gate: zero dependencies"
         run: |
           if grep -qE '^\[dependencies\]' Cargo.toml; then
             echo "FAIL: [dependencies] is forbidden by doctrine (std-only crate)"
@@ -38,7 +38,7 @@ jobs:
           fi
           echo "OK: no dependencies"
 
-      - name: Doctrine gate: no unsafe
+      - name: "Doctrine gate: no unsafe"
         run: |
           if grep -rn 'unsafe' src/ tests/; then
             echo "FAIL: unsafe is forbidden by doctrine"
