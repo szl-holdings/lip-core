@@ -53,7 +53,8 @@ fn all_fixture_vectors_reproduce_bit_exactly() {
             "case '{case}' (index {idx}) output mismatch"
         );
         assert_eq!(
-            norm(&h), expected_norm_h,
+            norm(&h),
+            expected_norm_h,
             "case '{case}' (index {idx}) norm_h mismatch"
         );
         assert_eq!(
