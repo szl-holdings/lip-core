@@ -1,0 +1,12 @@
+[package]
+name = "lip-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Reference/interchange crate for the Latent Interconnect Protocol interp_v1 write rule (AI Mindmeld absorption study). Not affiliated with Polymathic AI."
+license = "Apache-2.0"
+repository = "https://github.com/szl-holdings/lip-core"
+publish = false
+
+# Doctrine: std-only, zero dependencies, zero unsafe. Enforced by CI:
+# the [dependencies] section is forbidden entirely (see .github/workflows/ci.yml).

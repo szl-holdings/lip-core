@@ -1,0 +1,386 @@
+{
+ "schema": "szl.lip.fixtures/v1",
+ "write_rule": "interp_v1",
+ "eps": 1e-06,
+ "upstream": "PolymathicAI/AI-Mindmeld",
+ "conformance": "digest-derived, unverified against upstream",
+ "float_semantics": "IEEE-754 binary64 (satisfies the upstream >=float32 promotion contract)",
+ "nan_inf_policy": "NaN/Inf inputs are rejected by the mirror (explicit policy; upstream torch would propagate)",
+ "vectors": [
+  {
+   "case": "nominal-1",
+   "note": "",
+   "h": [
+    0.33,
+    -1.7,
+    2.0,
+    0.05
+   ],
+   "delta": [
+    1.0,
+    2.0,
+    -1.0,
+    0.5
+   ],
+   "alpha": 0.37,
+   "expected_out": [
+    1.4199799673984774,
+    -0.6816243353458016,
+    2.0568384010051766,
+    0.5383873603660112
+   ],
+   "expected_norm_h": 2.6460158729682632,
+   "expected_norm_out": 2.6460158729682632
+  },
+  {
+   "case": "nominal-2",
+   "note": "",
+   "h": [
+    0.5,
+    -0.25,
+    1.25,
+    -0.9
+   ],
+   "delta": [
+    -2.0,
+    0.75,
+    0.1,
+    3.0
+   ],
+   "alpha": 0.5,
+   "expected_out": [
+    -0.44878244413525537,
+    0.09629077325110297,
+    1.4912930455189655,
+    0.5003673222838002
+   ],
+   "expected_norm_h": 1.638596960817394,
+   "expected_norm_out": 1.6385969608173943
+  },
+  {
+   "case": "alpha-zero",
+   "note": "documented consequence: identity (h != 0)",
+   "h": [
+    0.33,
+    -1.7,
+    2.0,
+    0.05
+   ],
+   "delta": [
+    1.0,
+    2.0,
+    -1.0,
+    0.5
+   ],
+   "alpha": 0.0,
+   "expected_out": [
+    0.33,
+    -1.7000000000000002,
+    2.0,
+    0.05
+   ],
+   "expected_norm_h": 2.6460158729682632,
+   "expected_norm_out": 2.6460158729682632
+  },
+  {
+   "case": "alpha-one",
+   "note": "documented consequence: delta's direction at h's norm",
+   "h": [
+    0.33,
+    -1.7,
+    2.0,
+    0.05
+   ],
+   "delta": [
+    1.0,
+    2.0,
+    -1.0,
+    0.5
+   ],
+   "alpha": 1.0,
+   "expected_out": [
+    1.0584063491873053,
+    2.1168126983746105,
+    -1.0584063491873053,
+    0.5292031745936526
+   ],
+   "expected_norm_h": 2.6460158729682632,
+   "expected_norm_out": 2.6460158729682632
+  },
+  {
+   "case": "h-zero",
+   "note": "documented consequence: gives 0",
+   "h": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "delta": [
+    1.0,
+    2.0,
+    -1.0,
+    0.5
+   ],
+   "alpha": 0.3,
+   "expected_out": [
+    0.0,
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "expected_norm_h": 0.0,
+   "expected_norm_out": 0.0
+  },
+  {
+   "case": "delta-zero-alpha-lt-1",
+   "note": "documented consequence: gives h (alpha < 1)",
+   "h": [
+    0.33,
+    -1.7,
+    2.0,
+    0.05
+   ],
+   "delta": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.75,
+   "expected_out": [
+    0.33,
+    -1.7000000000000002,
+    2.0,
+    0.05
+   ],
+   "expected_norm_h": 2.6460158729682632,
+   "expected_norm_out": 2.6460158729682632
+  },
+  {
+   "case": "delta-zero-alpha-one",
+   "note": "EPS consequence: gives 0 (disclosed)",
+   "h": [
+    0.33,
+    -1.7,
+    2.0,
+    0.05
+   ],
+   "delta": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 1.0,
+   "expected_out": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "expected_norm_h": 2.6460158729682632,
+   "expected_norm_out": 0.0
+  },
+  {
+   "case": "tiny-norm",
+   "note": "|h| below EPS: clamp active",
+   "h": [
+    1e-08,
+    -2e-08,
+    3e-09,
+    0.0
+   ],
+   "delta": [
+    1.0,
+    -1.0,
+    2.0,
+    0.5
+   ],
+   "alpha": 0.5,
+   "expected_out": [
+    9.117375944778897e-09,
+    -9.339750967822283e-09,
+    1.7856714350384033e-08,
+    4.4475004608677544e-09
+   ],
+   "expected_norm_h": 2.2561028345356957e-08,
+   "expected_norm_out": 2.2561028345356957e-08
+  },
+  {
+   "case": "huge-norm",
+   "note": "|h| huge: scale dominates; norm preserved in binary64 range",
+   "h": [
+    1e+150,
+    -2e+150,
+    1e+149,
+    5e+149
+   ],
+   "delta": [
+    1.0,
+    -1.0,
+    2.0,
+    0.5
+   ],
+   "alpha": 0.5,
+   "expected_out": [
+    1.0712804084644404e+150,
+    -1.6299991626138676e+150,
+    1.0809951840449693e+150,
+    5.356402042322202e+149
+   ],
+   "expected_norm_h": 2.293468988235943e+150,
+   "expected_norm_out": 2.293468988235943e+150
+  },
+  {
+   "case": "alpha-near-zero",
+   "note": "alpha near 0",
+   "h": [
+    0.33,
+    -1.7,
+    2.0,
+    0.05
+   ],
+   "delta": [
+    1.0,
+    2.0,
+    -1.0,
+    0.5
+   ],
+   "alpha": 1e-09,
+   "expected_out": [
+    0.3300000013100829,
+    -1.699999999179703,
+    2.0000000004669056,
+    0.050000000567335987
+   ],
+   "expected_norm_h": 2.6460158729682632,
+   "expected_norm_out": 2.6460158729682632
+  },
+  {
+   "case": "alpha-near-one",
+   "note": "alpha near 1",
+   "h": [
+    0.33,
+    -1.7,
+    2.0,
+    0.05
+   ],
+   "delta": [
+    1.0,
+    2.0,
+    -1.0,
+    0.5
+   ],
+   "alpha": 0.999999999,
+   "expected_out": [
+    1.0584063503245051,
+    2.1168126982890105,
+    -1.0584063479945054,
+    0.5292031750472526
+   ],
+   "expected_norm_h": 2.6460158729682632,
+   "expected_norm_out": 2.6460158729682632
+  },
+  {
+   "case": "m-cancellation",
+   "note": "u and v antiparallel at alpha=0.5: m ~ 0, clamp active; disclosed degenerate",
+   "h": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "delta": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.5,
+   "expected_out": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "expected_norm_h": 1.0,
+   "expected_norm_out": 0.0
+  },
+  {
+   "case": "antiparallel-alpha-quarter",
+   "note": "antiparallel, alpha=0.25: |m| = 0.5 > EPS, norm preserved",
+   "h": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "delta": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.25,
+   "expected_out": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "expected_norm_h": 1.0,
+   "expected_norm_out": 1.0
+  },
+  {
+   "case": "negative-zero-h",
+   "note": "-0.0 == 0.0 in IEEE-754: h-zero consequence",
+   "h": [
+    -0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "delta": [
+    1.0,
+    2.0,
+    -1.0,
+    0.5
+   ],
+   "alpha": 0.3,
+   "expected_out": [
+    0.0,
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "expected_norm_h": 0.0,
+   "expected_norm_out": 0.0
+  },
+  {
+   "case": "parallel",
+   "note": "parallel unit vectors: m unit, out at h's norm",
+   "h": [
+    2.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "delta": [
+    5.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.5,
+   "expected_out": [
+    2.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "expected_norm_h": 2.0,
+   "expected_norm_out": 2.0
+  }
+ ]
+}

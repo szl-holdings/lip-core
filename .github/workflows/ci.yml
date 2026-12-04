@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: fmt, clippy, test, doctrine gates
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format check
+        run: cargo fmt --all --check
+
+      - name: Clippy (warnings are errors)
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --all
+
+      - name: Doctrine gate: zero dependencies
+        run: |
+          if grep -qE '^\[dependencies\]' Cargo.toml; then
+            echo "FAIL: [dependencies] is forbidden by doctrine (std-only crate)"
+            exit 1
+          fi
+          echo "OK: no dependencies"
+
+      - name: Doctrine gate: no unsafe
+        run: |
+          if grep -rn 'unsafe' src/ tests/; then
+            echo "FAIL: unsafe is forbidden by doctrine"
+            exit 1
+          fi
+          echo "OK: no unsafe"
