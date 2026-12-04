@@ -44,10 +44,10 @@ jobs:
           fi
           echo "OK: no dependencies"
 
-      - name: "Doctrine gate: no unsafe"
+      - name: "Doctrine gate: no unsafe constructs"
         run: |
-          if grep -rn 'unsafe' src/ tests/; then
-            echo "FAIL: unsafe is forbidden by doctrine"
+          if grep -rnE 'unsafe[[:space:]]+(fn|impl|\{)' src/ tests/; then
+            echo "FAIL: unsafe constructs are forbidden by doctrine (forbid(unsafe_code) is also compile-enforced)"
             exit 1
           fi
-          echo "OK: no unsafe"
+          echo "OK: no unsafe constructs"
