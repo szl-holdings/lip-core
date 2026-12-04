@@ -53,7 +53,11 @@ pub fn fsum(values: &[f64]) -> f64 {
 
     if special_sum != 0.0 {
         // -inf + +inf: CPython raises ValueError; we return NaN.
-        return if inf_sum.is_nan() { f64::NAN } else { special_sum };
+        return if inf_sum.is_nan() {
+            f64::NAN
+        } else {
+            special_sum
+        };
     }
 
     // Final rounding: sum the partials from the top, stopping when the sum

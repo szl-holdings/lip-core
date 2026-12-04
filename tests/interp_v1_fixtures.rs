@@ -24,8 +24,14 @@ fn fixture_bytes_are_pinned_by_sha256() {
 #[test]
 fn all_fixture_vectors_reproduce_bit_exactly() {
     let doc = parse(FIXTURE).expect("fixture must parse");
-    assert_eq!(doc.get("schema").unwrap().as_str().unwrap(), "szl.lip.fixtures/v1");
-    assert_eq!(doc.get("write_rule").unwrap().as_str().unwrap(), "interp_v1");
+    assert_eq!(
+        doc.get("schema").unwrap().as_str().unwrap(),
+        "szl.lip.fixtures/v1"
+    );
+    assert_eq!(
+        doc.get("write_rule").unwrap().as_str().unwrap(),
+        "interp_v1"
+    );
     assert_eq!(doc.get("eps").unwrap().as_f64().unwrap(), 1e-6);
 
     let vectors = doc.get("vectors").unwrap().as_arr().unwrap();
@@ -42,8 +48,14 @@ fn all_fixture_vectors_reproduce_bit_exactly() {
 
         let out = interp(&h, &delta, alpha)
             .unwrap_or_else(|e| panic!("case '{case}' (index {idx}) rejected: {e:?}"));
-        assert_eq!(out, expected_out, "case '{case}' (index {idx}) output mismatch");
-        assert_eq!(norm(&h), expected_norm_h, "case '{case}' (index {idx}) norm_h mismatch");
+        assert_eq!(
+            out, expected_out,
+            "case '{case}' (index {idx}) output mismatch"
+        );
+        assert_eq!(
+            norm(&h), expected_norm_h,
+            "case '{case}' (index {idx}) norm_h mismatch"
+        );
         assert_eq!(
             norm(&out),
             expected_norm_out,
@@ -53,5 +65,9 @@ fn all_fixture_vectors_reproduce_bit_exactly() {
 }
 
 fn f64_array(v: &Json) -> Vec<f64> {
-    v.as_arr().unwrap().iter().map(|x| x.as_f64().unwrap()).collect()
+    v.as_arr()
+        .unwrap()
+        .iter()
+        .map(|x| x.as_f64().unwrap())
+        .collect()
 }

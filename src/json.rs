@@ -27,7 +27,11 @@ pub struct ParseError {
 
 impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "JSON parse error at byte {}: {}", self.offset, self.message)
+        write!(
+            f,
+            "JSON parse error at byte {}: {}",
+            self.offset, self.message
+        )
     }
 }
 
@@ -72,7 +76,10 @@ struct Parser<'a> {
 
 /// Parse a complete JSON document (trailing non-whitespace is an error).
 pub fn parse(text: &str) -> Result<Json, ParseError> {
-    let mut p = Parser { bytes: text.as_bytes(), pos: 0 };
+    let mut p = Parser {
+        bytes: text.as_bytes(),
+        pos: 0,
+    };
     p.skip_ws();
     let v = p.value()?;
     p.skip_ws();
@@ -84,7 +91,10 @@ pub fn parse(text: &str) -> Result<Json, ParseError> {
 
 impl<'a> Parser<'a> {
     fn err(&self, message: &str) -> ParseError {
-        ParseError { offset: self.pos, message: message.to_string() }
+        ParseError {
+            offset: self.pos,
+            message: message.to_string(),
+        }
     }
 
     fn skip_ws(&mut self) {
@@ -210,21 +220,29 @@ impl<'a> Parser<'a> {
                             let cp = self.hex4()?;
                             // Handle surrogate pairs; lone surrogates rejected.
                             if (0xD800..0xDC00).contains(&cp) {
-                                if self.peek() == Some(b'\\') && self.bytes.get(self.pos + 1) == Some(&b'u') {
+                                if self.peek() == Some(b'\\')
+                                    && self.bytes.get(self.pos + 1) == Some(&b'u')
+                                {
                                     self.pos += 2;
                                     let lo = self.hex4()?;
                                     if !(0xDC00..0xE000).contains(&lo) {
                                         return Err(self.err("invalid low surrogate"));
                                     }
                                     let c = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
-                                    out.push(char::from_u32(c).ok_or_else(|| self.err("invalid codepoint"))?);
+                                    out.push(
+                                        char::from_u32(c)
+                                            .ok_or_else(|| self.err("invalid codepoint"))?,
+                                    );
                                 } else {
                                     return Err(self.err("lone high surrogate"));
                                 }
                             } else if (0xDC00..0xE000).contains(&cp) {
                                 return Err(self.err("lone low surrogate"));
                             } else {
-                                out.push(char::from_u32(cp).ok_or_else(|| self.err("invalid codepoint"))?);
+                                out.push(
+                                    char::from_u32(cp)
+                                        .ok_or_else(|| self.err("invalid codepoint"))?,
+                                );
                             }
                         }
                         _ => return Err(self.err("invalid escape")),
@@ -236,7 +254,10 @@ impl<'a> Parser<'a> {
                     let start = self.pos;
                     let s = &self.bytes[start..];
                     let text = std::str::from_utf8(s).map_err(|_| self.err("invalid UTF-8"))?;
-                    let ch = text.chars().next().ok_or_else(|| self.err("empty string chunk"))?;
+                    let ch = text
+                        .chars()
+                        .next()
+                        .ok_or_else(|| self.err("empty string chunk"))?;
                     out.push(ch);
                     self.pos += ch.len_utf8();
                 }
@@ -250,7 +271,9 @@ impl<'a> Parser<'a> {
         }
         let mut v: u32 = 0;
         for _ in 0..4 {
-            let d = (self.bytes[self.pos] as char).to_digit(16).ok_or_else(|| self.err("invalid hex digit"))?;
+            let d = (self.bytes[self.pos] as char)
+                .to_digit(16)
+                .ok_or_else(|| self.err("invalid hex digit"))?;
             v = v * 16 + d;
             self.pos += 1;
         }
@@ -262,14 +285,17 @@ impl<'a> Parser<'a> {
         if self.peek() == Some(b'-') {
             self.pos += 1;
         }
-        while matches!(self.peek(), Some(b'0'..=b'9') | Some(b'.') | Some(b'e') | Some(b'E') | Some(b'+') | Some(b'-'))
-        {
+        while matches!(
+            self.peek(),
+            Some(b'0'..=b'9') | Some(b'.') | Some(b'e') | Some(b'E') | Some(b'+') | Some(b'-')
+        ) {
             self.pos += 1;
         }
         if start == self.pos {
             return Err(self.err("invalid number"));
         }
-        let text = std::str::from_utf8(&self.bytes[start..self.pos]).map_err(|_| self.err("invalid number"))?;
+        let text = std::str::from_utf8(&self.bytes[start..self.pos])
+            .map_err(|_| self.err("invalid number"))?;
         let x: f64 = text.parse().map_err(|_| self.err("unparseable number"))?;
         Ok(Json::Num(x))
     }
@@ -290,7 +316,10 @@ mod tests {
     #[test]
     fn parses_nested_and_escapes() {
         let v = parse(r#"{"a": [1, 2.5e3], "b": "x\"y\n"}"#).unwrap();
-        assert_eq!(v.get("a").unwrap().as_arr().unwrap()[1].as_f64().unwrap(), 2500.0);
+        assert_eq!(
+            v.get("a").unwrap().as_arr().unwrap()[1].as_f64().unwrap(),
+            2500.0
+        );
         assert_eq!(v.get("b").unwrap().as_str().unwrap(), "x\"y\n");
     }
 

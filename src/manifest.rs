@@ -40,12 +40,18 @@ impl ConnectorEntryMap {
     /// mirroring the reference mirror's `math.fsum` row sums.
     pub fn forward(&self, z: &[f64]) -> Result<Vec<f64>, ManifestError> {
         if self.b.len() != self.w.len() {
-            return Err(ManifestError::DimensionMismatch { expected: self.w.len(), got: self.b.len() });
+            return Err(ManifestError::DimensionMismatch {
+                expected: self.w.len(),
+                got: self.b.len(),
+            });
         }
         let mut out = Vec::with_capacity(self.w.len());
         for (row, &bi) in self.w.iter().zip(self.b.iter()) {
             if row.len() != z.len() {
-                return Err(ManifestError::DimensionMismatch { expected: row.len(), got: z.len() });
+                return Err(ManifestError::DimensionMismatch {
+                    expected: row.len(),
+                    got: z.len(),
+                });
             }
             let products: Vec<f64> = row.iter().zip(z.iter()).map(|(&wi, &zi)| wi * zi).collect();
             out.push(fsum(&products) + bi);
@@ -78,13 +84,18 @@ impl ConnectorManifest {
     /// revision pinned (no mutable `main`).
     pub fn validate(&self) -> Result<(), ManifestError> {
         if self.write_rule != crate::interp::WRITE_RULE {
-            return Err(ManifestError::WrongWriteRule { got: self.write_rule.clone() });
+            return Err(ManifestError::WrongWriteRule {
+                got: self.write_rule.clone(),
+            });
         }
         if self.write_layers.is_empty() {
             return Err(ManifestError::EmptyWriteLayers);
         }
         if !self.alpha.is_empty() && self.alpha.len() != self.write_layers.len() {
-            return Err(ManifestError::AlphaArity { alpha: self.alpha.len(), write_layers: self.write_layers.len() });
+            return Err(ManifestError::AlphaArity {
+                alpha: self.alpha.len(),
+                write_layers: self.write_layers.len(),
+            });
         }
         for (field, rev) in [
             ("specialist_revision", &self.specialist_revision),
@@ -130,7 +141,9 @@ mod tests {
         m.write_rule = "interp_v2".into();
         assert_eq!(
             m.validate(),
-            Err(ManifestError::WrongWriteRule { got: "interp_v2".into() })
+            Err(ManifestError::WrongWriteRule {
+                got: "interp_v2".into()
+            })
         );
     }
 
@@ -138,7 +151,12 @@ mod tests {
     fn unpinned_revision_fails_closed() {
         let mut m = manifest_fixture();
         m.specialist_revision = String::new();
-        assert_eq!(m.validate(), Err(ManifestError::UnpinnedRevision { field: "specialist_revision" }));
+        assert_eq!(
+            m.validate(),
+            Err(ManifestError::UnpinnedRevision {
+                field: "specialist_revision"
+            })
+        );
     }
 
     #[test]
@@ -147,7 +165,10 @@ mod tests {
         m.alpha = vec![0.1, 0.2];
         assert_eq!(
             m.validate(),
-            Err(ManifestError::AlphaArity { alpha: 2, write_layers: 1 })
+            Err(ManifestError::AlphaArity {
+                alpha: 2,
+                write_layers: 1
+            })
         );
     }
 

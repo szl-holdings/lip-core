@@ -30,7 +30,10 @@ pub fn norm(xs: &[f64]) -> f64 {
 /// mirroring the upstream EPS guard on the scale.
 pub fn standardize(e: &[f64], mu: &[f64], s: &[f64]) -> Result<Vec<f64>, InterpError> {
     if e.len() != mu.len() || e.len() != s.len() {
-        return Err(InterpError::LengthMismatch { h: e.len(), delta: mu.len() });
+        return Err(InterpError::LengthMismatch {
+            h: e.len(),
+            delta: mu.len(),
+        });
     }
     if e.iter().any(|v| !v.is_finite())
         || mu.iter().any(|v| !v.is_finite())
@@ -62,9 +65,14 @@ pub fn standardize(e: &[f64], mu: &[f64], s: &[f64]) -> Result<Vec<f64>, InterpE
 /// * `alpha = 1` with `delta = 0` gives `0` (EPS consequence, disclosed).
 pub fn interp(h: &[f64], delta: &[f64], alpha: f64) -> Result<Vec<f64>, InterpError> {
     if h.len() != delta.len() {
-        return Err(InterpError::LengthMismatch { h: h.len(), delta: delta.len() });
+        return Err(InterpError::LengthMismatch {
+            h: h.len(),
+            delta: delta.len(),
+        });
     }
-    if h.iter().any(|v| !v.is_finite()) || delta.iter().any(|v| !v.is_finite()) || !alpha.is_finite()
+    if h.iter().any(|v| !v.is_finite())
+        || delta.iter().any(|v| !v.is_finite())
+        || !alpha.is_finite()
     {
         return Err(InterpError::NonFiniteInput);
     }
