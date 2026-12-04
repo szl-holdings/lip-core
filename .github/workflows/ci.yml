@@ -14,17 +14,23 @@ jobs:
     name: fmt, clippy, test, doctrine gates
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2 (SHA-pinned per org policy)
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
+      - name: Add rustfmt and clippy to the preinstalled toolchain
+        run: rustup component add rustfmt clippy
+
+      - name: Toolchain report
+        run: |
+          rustc --version
+          cargo --version
+          rustfmt --version
+          cargo clippy --version
 
       - name: Format check
         run: cargo fmt --all --check
 
-      - name: Clippy (warnings are errors)
+      - name: "Clippy (warnings are errors)"
         run: cargo clippy --all-targets -- -D warnings
 
       - name: Tests
