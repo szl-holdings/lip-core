@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "lip-core"
+abstract: "Reference/interchange crate for the Latent Interconnect Protocol interp_v1 write rule (AI Mindmeld absorption study). Not affiliated with Polymathic AI."
+type: software
+authors:
+  - name: "SZL Holdings"
+repository-code: "https://github.com/szl-holdings/lip-core"
+license: Apache-2.0

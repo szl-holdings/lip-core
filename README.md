@@ -4,6 +4,10 @@ Reference/interchange crate for the Latent Interconnect Protocol (LIP,
 "AI Mindmeld") `interp_v1` write rule. SZL Holdings OUROBOROS absorption
 study artifact.
 
+## Scope and data boundary
+
+The crate does not load models, run connectors, or train anything. Clinical scope and data acceptance are UNKNOWN; the excerpt does not establish that the crate is non-clinical, not a clinical tool, or not for clinical use, or that it has a no PHI, no patient data, or synthetic-only boundary.
+
 ## Provenance and honesty labels
 
 - **observed**: the `interp_v1` write rule semantics and the connector
@@ -51,6 +55,13 @@ degenerates: `delta = 0` with `alpha = 1` collapsing to 0, and exact
   "computed at >= float32" promotion contract).
 - Salad-only training authority: this crate does no training and never
   will.
+
+## What this is NOT
+
+- It is not upstream conformance and has not been verified against upstream tests.
+- It does not load models, run connectors, or train anything.
+- It is not affiliated with, endorsed by, or verified by Polymathic AI.
+- It does not accept mutable `main` in connector manifests; revisions must be pinned and `write_rule` must be `interp_v1`.
 
 ## License
 
